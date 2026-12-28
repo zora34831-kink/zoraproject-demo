@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
     String user="";
     int balance=125000;
     ArrayList<String> orders=new ArrayList<>();
-    String[][] items={{"Pulsa Telkomsel 10K","Pulsa","12.500","◉"},{"Paket Data 5GB","Data","24.000","▥"},{"Token PLN 20K","PLN","21.500","ϟ"},{"Voucher Game 86 DM","Game","20.000","◇"},{"E-Wallet 25K","E-Wallet","26.000","▣"}};
+    String[][] items={{"Pulsa Telkomsel 10K","Pulsa","12.500","phone"},{"Paket Data 5GB","Data","24.000","signal"},{"Token PLN 20K","PLN","21.500","bolt"},{"Voucher Game 86 DM","Game","20.000","game"},{"E-Wallet 25K","E-Wallet","26.000","wallet"}};
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -25,6 +25,21 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(PAPER);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(true);\n        auth();
+    }
+    class IconView extends View {
+        final String kind; final Paint p=new Paint(3);
+        IconView(String k){super(MainActivity.this);kind=k;}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);float u=Math.min(getWidth(),getHeight()),x=getWidth()/2f,y=getHeight()/2f;p.setColor(INK);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(2,u*.075f));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
+            if(kind.equals("phone")){c.drawRoundRect(x-u*.22f,y-u*.34f,x+u*.22f,y+u*.34f,u*.07f,u*.07f,p);c.drawLine(x-u*.09f,y+u*.23f,x+u*.09f,y+u*.23f,p);}
+            else if(kind.equals("signal")){c.drawArc(x-u*.34f,y-u*.2f,x+u*.34f,y+u*.48f,205,130,false,p);c.drawArc(x-u*.2f,y-u*.05f,x+u*.2f,y+u*.35f,205,130,false,p);p.setStyle(Paint.Style.FILL);c.drawCircle(x,y+u*.22f,u*.04f,p);}
+            else if(kind.equals("bolt")){android.graphics.Path a=new android.graphics.Path();a.moveTo(x+u*.08f,y-u*.36f);a.lineTo(x-u*.2f,y+u*.03f);a.lineTo(x-u*.01f,y+u*.03f);a.lineTo(x-u*.08f,y+u*.36f);a.lineTo(x+u*.22f,y-u*.08f);a.lineTo(x+u*.03f,y-u*.08f);a.close();p.setStyle(Paint.Style.FILL);c.drawPath(a,p);}
+            else if(kind.equals("game")){c.drawRoundRect(x-u*.35f,y-u*.22f,x+u*.35f,y+u*.22f,u*.1f,u*.1f,p);c.drawLine(x-u*.2f,y,x-u*.05f,y,p);c.drawLine(x-u*.125f,y-u*.075f,x-u*.125f,y+u*.075f,p);p.setStyle(Paint.Style.FILL);c.drawCircle(x+u*.16f,y-u*.04f,u*.03f,p);c.drawCircle(x+u*.23f,y+u*.06f,u*.03f,p);}
+            else if(kind.equals("wallet")){c.drawRoundRect(x-u*.32f,y-u*.22f,x+u*.32f,y+u*.25f,u*.06f,u*.06f,p);c.drawRoundRect(x+u*.02f,y-u*.08f,x+u*.34f,y+u*.12f,u*.04f,u*.04f,p);}
+            else if(kind.equals("home")){android.graphics.Path a=new android.graphics.Path();a.moveTo(x-u*.34f,y);a.lineTo(x,y-u*.3f);a.lineTo(x+u*.34f,y);a.moveTo(x-u*.25f,y-u*.04f);a.lineTo(x-u*.25f,y+u*.3f);a.lineTo(x+u*.25f,y+u*.3f);a.lineTo(x+u*.25f,y-u*.04f);c.drawPath(a,p);}
+            else if(kind.equals("grid")){for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++)c.drawRect(x+a*u*.19f-u*.065f,y+b*u*.19f-u*.065f,x+a*u*.19f+u*.065f,y+b*u*.19f+u*.065f,p);}
+            else if(kind.equals("list")){for(int a=-1;a<=1;a++)c.drawLine(x-u*.28f,y+a*u*.19f,x+u*.28f,y+a*u*.19f,p);}
+            else if(kind.equals("user")){c.drawCircle(x,y-u*.14f,u*.13f,p);c.drawArc(x-u*.3f,y+u*.02f,x+u*.3f,y+u*.45f,180,180,false,p);}
+        }
     }
     GradientDrawable bg(int color,int radius,int stroke){
         GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); d.setStroke(stroke,INK); return d;
@@ -132,22 +147,22 @@ public class MainActivity extends Activity {
         navigation("home");
     }
     void addQuick(LinearLayout row,String glyph,String caption,Runnable run,int color){
-        LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(3,8,3,8);tile.setBackground(bg(color,5,3));
-        TextView symbol=text(glyph,22);symbol.setGravity(Gravity.CENTER);tile.addView(symbol);
-        TextView label=text(caption,9);label.setGravity(Gravity.CENTER);tile.addView(label);
+        LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(3,7,3,7);tile.setBackground(bg(color,4,3));
+        tile.addView(new IconView(glyph),new LinearLayout.LayoutParams(27,27));
+        TextView label=text(caption,9);label.setGravity(Gravity.CENTER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=3;tile.addView(label,lp);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,2,4,2);row.addView(tile,p);tile.setOnClickListener(v->run.run());
     }
     void addCategory(LinearLayout row,String glyph,String name){
-        LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(5,9,5,9);tile.setBackground(bg(WHITE,4,2));
-        TextView symbol=text(glyph,21);symbol.setGravity(Gravity.CENTER);tile.addView(symbol);TextView caption=text(name,11);caption.setGravity(Gravity.CENTER);tile.addView(caption);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,3,4,3);row.addView(tile,p);
-        tile.setOnClickListener(v->category(name));
+        LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(5,8,5,8);tile.setBackground(bg(WHITE,4,2));
+        tile.addView(new IconView(glyph),new LinearLayout.LayoutParams(27,27));
+        TextView caption=text(name,11);caption.setGravity(Gravity.CENTER);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.topMargin=4;tile.addView(caption,cp);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,3,4,3);row.addView(tile,p);tile.setOnClickListener(v->category(name));
     }
     void section(String s){TextView t=text(s,15);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=12;p.bottomMargin=2;body.addView(t,p);}
     void product(int i){
         int[] colors={GREEN,BLUE,YELLOW,Color.rgb(255,178,201),GREEN};
         LinearLayout c=horizontal();c.setPadding(12,10,12,10);
-        TextView icon=text(items[i][3],20);icon.setGravity(Gravity.CENTER);icon.setBackground(bg(WHITE,4,2));
+        IconView icon=new IconView(items[i][3]);icon.setBackground(bg(WHITE,4,2));
         LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(42,42);ip.rightMargin=10;c.addView(icon,ip);
         LinearLayout info=vertical();info.addView(text(items[i][0],14));info.addView(small(items[i][1]+"  •  Rp "+items[i][2]));
         c.addView(info,new LinearLayout.LayoutParams(0,-2,1));TextView open=action("BUKA",()->detail(i));c.addView(open);
@@ -157,7 +172,7 @@ public class MainActivity extends Activity {
         page(cat.toUpperCase());for(int i=0;i<items.length;i++)if(items[i][1].equals(cat))product(i);navigation("category");
     }
     void detail(int i){
-        page("DETAIL PRODUK");TextView icon=text(items[i][3],42);body.addView(icon);body.addView(text(items[i][0],22));gap(4);
+        page("DETAIL PRODUK");IconView icon=new IconView(items[i][3]);body.addView(icon,new LinearLayout.LayoutParams(54,54));body.addView(text(items[i][0],22));gap(4);
         panel(small("HARGA DEMO"),BLUE);panel(text("Rp "+items[i][2],25),WHITE);
         panel(action("BUAT PESANAN DEMO  →",()->new AlertDialog.Builder(this).setTitle("Konfirmasi pesanan").setMessage("Ini hanya simulasi. Tidak ada pembayaran sungguhan.").setNegativeButton("BATAL",null).setPositiveButton("LANJUT", (d,w)->{orders.add(items[i][0]+" • Rp "+items[i][2]);new AlertDialog.Builder(this).setTitle("Berhasil").setMessage("Pesanan demo berhasil dibuat.").setPositiveButton("OK",(a,b)->home()).show();}).show()),YELLOW);
         navigation("detail");
@@ -178,12 +193,12 @@ public class MainActivity extends Activity {
     }
     void navigation(String active){
         navBar=horizontal();navBar.setPadding(3,5,3,2);navBar.setBackground(bg(WHITE,5,3));
-        String[][] tabs={{"⌂","HOME","home"},{"▦","KATEGORI","category"},{"▤","PESANAN","history"},{"◎","PROFIL","profile"}};
+        String[][] tabs={{"home","HOME","home"},{"grid","KATEGORI","category"},{"list","PESANAN","history"},{"user","PROFIL","profile"}};
         for(String[] tab:tabs){
             LinearLayout item=vertical();item.setGravity(Gravity.CENTER);item.setPadding(2,4,2,3);
-            TextView glyph=text(tab[0],17);glyph.setGravity(Gravity.CENTER);TextView name=text(tab[1],8);name.setGravity(Gravity.CENTER);
+            IconView glyph=new IconView(tab[0]);TextView name=text(tab[1],8);name.setGravity(Gravity.CENTER);
             if(active.equals(tab[2])){glyph.setTextColor(Color.rgb(180,125,0));name.setTextColor(INK);}
-            item.addView(glyph);item.addView(name);
+            item.addView(glyph,new LinearLayout.LayoutParams(22,22));item.addView(name);
             item.setOnClickListener(v->{switch(tab[2]){case "home":home();break;case "category":categories();break;case "history":history();break;case "profile":profile();break;}});
             navBar.addView(item,new LinearLayout.LayoutParams(0,-2,1));
         }
@@ -191,7 +206,7 @@ public class MainActivity extends Activity {
     }
     void categories(){
         page("SEMUA KATEGORI");
-        for(String[] it:items){final String c=it[1];LinearLayout row=horizontal();row.addView(text(it[3]+"   "+c,15),new LinearLayout.LayoutParams(0,-2,1));row.addView(action("BUKA",()->category(c)));panel(row,WHITE);}
+        for(String[] it:items){final String c=it[1];LinearLayout row=horizontal();row.addView(new IconView(it[3]),new LinearLayout.LayoutParams(30,30));row.addView(text("   "+c,15),new LinearLayout.LayoutParams(0,-2,1));row.addView(action("BUKA",()->category(c)));panel(row,WHITE);}
         navigation("category");
     }
 }
