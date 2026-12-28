@@ -64,9 +64,25 @@ public class MainActivity extends Activity {
         gap(4);body.addView(small("MODE SIMULASI — TIDAK ADA TRANSAKSI ATAU PEMBAYARAN NYATA."));
     }
     void home(){
-        page("HALO, "+user.toUpperCase()+"!");
-        LinearLayout wallet=vertical();wallet.addView(small("SALDO SIMULASI"));TextView money=text("Rp "+String.format("%,d",balance).replace(',','.'),27);wallet.addView(money);
-        TextView dep=action("+ ISI SALDO DEMO",()->deposit());LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(-2,-2);dp.topMargin=8;wallet.addView(dep,dp);panel(wallet,GREEN);
+        page("BERANDA");
+        LinearLayout wallet=vertical();
+        wallet.addView(small("TOTAL SALDO DEMO"));
+        wallet.addView(text("Rp "+String.format("%,d",balance).replace(',','.'),28));
+        TextView note=small("SALDO SIMULASI • AMAN UNTUK DEMO");
+        wallet.addView(note);
+        TextView dep=action("+ TOP UP",()->deposit());
+        LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(-2,-2);dp.topMargin=8;wallet.addView(dep,dp);
+        panel(wallet,GREEN);
+        section("AKSES CEPAT");
+        LinearLayout quick=horizontal();
+        addQuick(quick,"＋","TOP UP",()->deposit(),GREEN);
+        addQuick(quick,"▦","BELI",()->categories(),BLUE);
+        addQuick(quick,"➤","KIRIM",()->new AlertDialog.Builder(this).setTitle("Kirim").setMessage("Fitur kirim tersedia sebagai simulasi demo.").setPositiveButton("OK",null).show(),YELLOW);
+        addQuick(quick,"↻","RIWAYAT",()->history(),WHITE);
+        body.addView(quick);
+        TextView ticker=text("  ZORA PROJECT   •   PRODUK DIGITAL   •   MODE DEMO   •   ",11);
+        ticker.setTextColor(WHITE);ticker.setPadding(8,8,8,8);ticker.setBackground(bg(INK,3,2));
+        LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=10;body.addView(ticker,tp);
         section("PILIH KATEGORI");
         LinearLayout grid=vertical();
         for(int i=0;i<items.length;i+=2){
@@ -79,6 +95,12 @@ public class MainActivity extends Activity {
         section("PRODUK POPULER");
         for(int i=0;i<items.length;i++)product(i);
         navigation("home");
+    }
+    void addQuick(LinearLayout row,String glyph,String caption,Runnable run,int color){
+        LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(3,8,3,8);tile.setBackground(bg(color,5,3));
+        TextView symbol=text(glyph,22);symbol.setGravity(Gravity.CENTER);tile.addView(symbol);
+        TextView label=text(caption,9);label.setGravity(Gravity.CENTER);tile.addView(label);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,2,4,2);row.addView(tile,p);tile.setOnClickListener(v->run.run());
     }
     void addCategory(LinearLayout row,String glyph,String name){
         LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(5,9,5,9);tile.setBackground(bg(WHITE,4,2));
