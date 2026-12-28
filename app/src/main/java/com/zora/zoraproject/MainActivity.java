@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
             grid.addView(row);
         }
         body.addView(grid);
-        section("PRODUK POPULER");
+        section("PRODUK PILIHAN");
         for(int i=0;i<items.length;i++)product(i);
         navigation("home");
     }
@@ -110,8 +110,13 @@ public class MainActivity extends Activity {
     }
     void section(String s){TextView t=text(s,15);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=12;p.bottomMargin=2;body.addView(t,p);}
     void product(int i){
-        LinearLayout c=horizontal();LinearLayout info=vertical();info.addView(text(items[i][0],14));info.addView(small(items[i][1]+"  •  Rp "+items[i][2]));
-        c.addView(info,new LinearLayout.LayoutParams(0,-2,1));TextView open=action("LIHAT",()->detail(i));c.addView(open);panel(c,WHITE);
+        int[] colors={GREEN,BLUE,YELLOW,Color.rgb(255,178,201),GREEN};
+        LinearLayout c=horizontal();c.setPadding(12,10,12,10);
+        TextView icon=text(items[i][3],20);icon.setGravity(Gravity.CENTER);icon.setBackground(bg(WHITE,4,2));
+        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(42,42);ip.rightMargin=10;c.addView(icon,ip);
+        LinearLayout info=vertical();info.addView(text(items[i][0],14));info.addView(small(items[i][1]+"  •  Rp "+items[i][2]));
+        c.addView(info,new LinearLayout.LayoutParams(0,-2,1));TextView open=action("BUKA",()->detail(i));c.addView(open);
+        panel(c,colors[i%colors.length]);
     }
     void category(String cat){
         page(cat.toUpperCase());for(int i=0;i<items.length;i++)if(items[i][1].equals(cat))product(i);navigation("category");
