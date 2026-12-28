@@ -1,22 +1,135 @@
 package com.zora.zoraproject;
-import android.app.*;import android.os.Bundle;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.widget.*;import java.util.*;
-public class MainActivity extends Activity{
- final int ink=Color.rgb(22,22,22),paper=Color.rgb(250,248,240),yellow=Color.rgb(255,218,55); LinearLayout root,body;String user="";int balance=125000;ArrayList<String> orders=new ArrayList<>();
- String[][] items={{"Pulsa Telkomsel 10K","Pulsa","12.500"},{"Paket Data 5GB","Data","24.000"},{"Token PLN 20K","PLN","21.500"},{"Voucher Game 86 DM","Game","20.000"},{"E-Wallet 25K","E-Wallet","26.000"}};
- public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(paper);getWindow().setNavigationBarColor(paper);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);auth();}
- GradientDrawable shape(int c){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(16);d.setStroke(3,ink);return d;}
- TextView label(String s,int z){TextView t=new TextView(this);t.setText(s);t.setTextColor(ink);t.setTextSize(z);t.setTypeface(null,Typeface.BOLD);return t;}
- void start(String title){root=new LinearLayout(this);root.setOrientation(1);root.setPadding(18,18,18,10);root.setBackgroundColor(paper);setContentView(root);root.addView(label(title,25));ScrollView sc=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(1);sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));}
- void card(View v){v.setPadding(14,13,14,13);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,9,0,4);v.setBackground(shape(Color.WHITE));body.addView(v,p);}
- Button btn(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextColor(ink);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setBackground(shape(yellow));b.setOnClickListener(v->r.run());return b;}
- EditText input(String h,int type){EditText e=new EditText(this);e.setSingleLine(true);e.setHint(h);e.setInputType(type);e.setBackground(shape(Color.WHITE));return e;}
- void auth(){start("ZORA / PROJECT");body.addView(label("ORDER DIGITAL,\nCARA BARU.",30));body.addView(label("DEMO STORE  •  NEO-BRUTALISM",12));EditText n=input("Username",1),p=input("Password",129);card(n);card(p);body.addView(btn("MASUK / DAFTAR",()->{if(n.getText().toString().trim().isEmpty()){n.setError("Isi username");return;}if(p.getText().length()<4){p.setError("Minimal 4 karakter");return;}user=n.getText().toString().trim();home();}));body.addView(label("Akun demo lokal. Tidak ada pembayaran sungguhan.",12));}
- void home(){start("ZORAPROJECT");body.addView(label("HALO, "+user.toUpperCase(),14));LinearLayout w=new LinearLayout(this);w.setOrientation(1);w.setBackground(shape(yellow));w.setPadding(16,16,16,16);w.addView(label("SALDO DEMO",12));w.addView(label("Rp "+String.format("%,d",balance).replace(',','.'),29));w.addView(btn("+ DEPOSIT SIMULASI",()->deposit()));card(w);body.addView(label("KATEGORI",19));for(String c:new String[]{"Pulsa","Data","PLN","Game","E-Wallet"})body.addView(btn(c,()->category(c)));body.addView(label("PRODUK POPULER",19));for(int i=0;i<items.length;i++)product(i);nav();}
- void product(int i){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.addView(label(items[i][0],16));c.addView(label("Rp "+items[i][2]+"  •  "+items[i][1],13));c.addView(btn("DETAIL & BELI",()->detail(i)));card(c);}
- void category(String cat){start(cat.toUpperCase());for(int i=0;i<items.length;i++)if(items[i][1].equals(cat))product(i);nav();}
- void detail(int i){start("DETAIL PRODUK");body.addView(label(items[i][0],23));body.addView(label("Harga demo: Rp "+items[i][2],16));body.addView(btn("CHECKOUT DEMO",()->new AlertDialog.Builder(this).setTitle("Konfirmasi").setMessage("Ini hanya simulasi. Tidak ada pembayaran.").setNegativeButton("Batal",null).setPositiveButton("Buat pesanan",(d,x)->{orders.add(items[i][0]+" • Rp "+items[i][2]);new AlertDialog.Builder(this).setMessage("Pesanan demo dibuat.").setPositiveButton("OK",(a,b)->home()).show();}).show()));nav();}
- void deposit(){start("DEPOSIT DEMO");EditText e=input("Nominal (contoh 50000)",2);card(e);body.addView(btn("TAMBAH SALDO SIMULASI",()->{try{int n=Integer.parseInt(e.getText().toString());if(n<1000||n>10000000)throw new Exception();balance+=n;home();}catch(Exception x){e.setError("Nominal 1.000–10.000.000");}}));}
- void history(){start("RIWAYAT");if(orders.isEmpty())body.addView(label("Belum ada pesanan.",15));for(String s:orders){TextView t=label(s+"\nSTATUS: DEMO",15);card(t);}nav();}
- void profile(){start("PROFIL");body.addView(label(user,23));body.addView(label("ZORAPROJECT • DEMO v1.0.0",13));body.addView(btn("KELUAR",()->{user="";auth();}));nav();}
- void nav(){LinearLayout n=new LinearLayout(this);for(String s:new String[]{"Beranda","Kategori","Pesanan","Riwayat","Profil"}){Button b=btn(s,()->{switch(s){case "Beranda":home();break;case "Kategori":start("KATEGORI");for(String c:new String[]{"Pulsa","Data","PLN","Game","E-Wallet"})body.addView(btn(c,()->category(c)));nav();break;case "Profil":profile();break;default:history();}});b.setTextSize(9);n.addView(b,new LinearLayout.LayoutParams(0,52,1));}root.addView(n);}
+
+import android.app.*;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+
+public class MainActivity extends Activity {
+    final int INK=Color.rgb(25,25,25), PAPER=Color.rgb(248,247,240), YELLOW=Color.rgb(255,220,60), BLUE=Color.rgb(174,213,255), WHITE=Color.WHITE, MUTED=Color.rgb(105,105,105);
+    LinearLayout root,body,navBar;
+    String user="";
+    int balance=125000;
+    ArrayList<String> orders=new ArrayList<>();
+    String[][] items={{"Pulsa Telkomsel 10K","Pulsa","12.500","◉"},{"Paket Data 5GB","Data","24.000","▥"},{"Token PLN 20K","PLN","21.500","ϟ"},{"Voucher Game 86 DM","Game","20.000","◇"},{"E-Wallet 25K","E-Wallet","26.000","▣"}};
+
+    @Override public void onCreate(Bundle b){
+        super.onCreate(b);
+        getWindow().setStatusBarColor(PAPER);
+        getWindow().setNavigationBarColor(PAPER);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        auth();
+    }
+    GradientDrawable bg(int color,int radius,int stroke){
+        GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); d.setStroke(stroke,INK); return d;
+    }
+    TextView text(String s,int size){
+        TextView t=new TextView(this); t.setText(s); t.setTextColor(INK); t.setTextSize(size); t.setTypeface(Typeface.create("sans-serif",Typeface.BOLD)); return t;
+    }
+    TextView small(String s){TextView t=text(s,11);t.setTextColor(MUTED);return t;}
+    LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+    LinearLayout horizontal(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+    void page(String title){
+        root=vertical(); root.setPadding(15,10,15,7); root.setBackgroundColor(PAPER); setContentView(root);
+        LinearLayout top=horizontal(); TextView brand=text("ZORA.",19); top.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); TextView tag=small("DEMO STORE  /  v1.0");top.addView(tag);root.addView(top);
+        View line=new View(this);line.setBackgroundColor(INK);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,3);lp.topMargin=7;lp.bottomMargin=9;root.addView(line,lp);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);body=vertical();scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        TextView heading=text(title,23);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=5;body.addView(heading,hp);
+    }
+    void gap(int h){View v=new View(this);body.addView(v,new LinearLayout.LayoutParams(1,h));}
+    void panel(View v,int color){
+        v.setPadding(12,10,12,10);v.setBackground(bg(color,5,3));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,5,3,5);body.addView(v,p);
+    }
+    TextView action(String s,Runnable r){
+        TextView b=text(s,13);b.setGravity(Gravity.CENTER);b.setPadding(12,10,12,10);b.setBackground(bg(YELLOW,4,3));b.setOnClickListener(v->r.run());return b;
+    }
+    EditText field(String hint,int type){
+        EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setTextColor(INK);e.setHint(hint);e.setInputType(type);e.setPadding(12,8,12,8);e.setBackground(bg(WHITE,4,2));return e;
+    }
+    void auth(){
+        page("MASUK KE TOKO");
+        TextView hero=text("BELANJA\nDIGITAL.\nTANPA RIBET.",34);hero.setLineSpacing(0,0.95f);body.addView(hero);
+        gap(5);panel(small("AKUN DEMO • DATA DISIMPAN LOKAL DI APLIKASI"),BLUE);
+        EditText name=field("Username",1),pass=field("Password",129);panel(name,WHITE);panel(pass,WHITE);
+        TextView go=action("MASUK / DAFTAR  →",()->{
+            if(name.getText().toString().trim().isEmpty()){name.setError("Isi username");return;}
+            if(pass.length()<4){pass.setError("Minimal 4 karakter");return;}
+            user=name.getText().toString().trim();home();
+        });panel(go,YELLOW);
+        gap(4);body.addView(small("MODE SIMULASI — TIDAK ADA TRANSAKSI ATAU PEMBAYARAN NYATA."));
+    }
+    void home(){
+        page("HALO, "+user.toUpperCase()+"!");
+        LinearLayout wallet=vertical();wallet.addView(small("SALDO SIMULASI"));TextView money=text("Rp "+String.format("%,d",balance).replace(',','.'),27);wallet.addView(money);
+        TextView dep=action("+ ISI SALDO DEMO",()->deposit());LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(-2,-2);dp.topMargin=8;wallet.addView(dep,dp);panel(wallet,YELLOW);
+        section("PILIH KATEGORI");
+        LinearLayout grid=vertical();
+        for(int i=0;i<items.length;i+=2){
+            LinearLayout row=horizontal();
+            addCategory(row,items[i][3],items[i][1]);
+            if(i+1<items.length)addCategory(row,items[i+1][3],items[i+1][1]);
+            grid.addView(row);
+        }
+        body.addView(grid);
+        section("PRODUK POPULER");
+        for(int i=0;i<items.length;i++)product(i);
+        navigation("home");
+    }
+    void addCategory(LinearLayout row,String glyph,String name){
+        LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);tile.setPadding(5,9,5,9);tile.setBackground(bg(WHITE,4,2));
+        TextView symbol=text(glyph,21);symbol.setGravity(Gravity.CENTER);tile.addView(symbol);TextView caption=text(name,11);caption.setGravity(Gravity.CENTER);tile.addView(caption);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,3,4,3);row.addView(tile,p);
+        tile.setOnClickListener(v->category(name));
+    }
+    void section(String s){TextView t=text(s,15);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=12;p.bottomMargin=2;body.addView(t,p);}
+    void product(int i){
+        LinearLayout c=horizontal();LinearLayout info=vertical();info.addView(text(items[i][0],14));info.addView(small(items[i][1]+"  •  Rp "+items[i][2]));
+        c.addView(info,new LinearLayout.LayoutParams(0,-2,1));TextView open=action("LIHAT",()->detail(i));c.addView(open);panel(c,WHITE);
+    }
+    void category(String cat){
+        page(cat.toUpperCase());for(int i=0;i<items.length;i++)if(items[i][1].equals(cat))product(i);navigation("category");
+    }
+    void detail(int i){
+        page("DETAIL PRODUK");TextView icon=text(items[i][3],42);body.addView(icon);body.addView(text(items[i][0],22));gap(4);
+        panel(small("HARGA DEMO"),BLUE);panel(text("Rp "+items[i][2],25),WHITE);
+        panel(action("BUAT PESANAN DEMO  →",()->new AlertDialog.Builder(this).setTitle("Konfirmasi pesanan").setMessage("Ini hanya simulasi. Tidak ada pembayaran sungguhan.").setNegativeButton("BATAL",null).setPositiveButton("LANJUT", (d,w)->{orders.add(items[i][0]+" • Rp "+items[i][2]);new AlertDialog.Builder(this).setTitle("Berhasil").setMessage("Pesanan demo berhasil dibuat.").setPositiveButton("OK",(a,b)->home()).show();}).show()),YELLOW);
+        navigation("detail");
+    }
+    void deposit(){
+        page("ISI SALDO DEMO");EditText amount=field("Nominal (contoh 50000)",2);panel(amount,WHITE);
+        panel(action("TAMBAH SALDO SIMULASI",()->{try{int n=Integer.parseInt(amount.getText().toString());if(n<1000||n>10000000)throw new Exception();balance+=n;home();}catch(Exception e){amount.setError("Masukkan 1.000 sampai 10.000.000");}}),YELLOW);
+    }
+    void history(){
+        page("PESANAN SAYA");
+        if(orders.isEmpty())panel(text("BELUM ADA PESANAN.",14),WHITE);
+        for(String s:orders){LinearLayout c=vertical();c.addView(text(s,14));c.addView(small("STATUS • SIMULASI"));panel(c,WHITE);}
+        navigation("history");
+    }
+    void profile(){
+        page("PROFIL");panel(text(user,21),BLUE);panel(small("ZORAPROJECT  •  DEMO v1.0.0"),WHITE);
+        panel(action("KELUAR AKUN",()->{user="";auth();}),YELLOW);navigation("profile");
+    }
+    void navigation(String active){
+        navBar=horizontal();navBar.setPadding(3,5,3,2);navBar.setBackground(bg(WHITE,5,3));
+        String[][] tabs={{"⌂","HOME","home"},{"▦","KATEGORI","category"},{"▤","PESANAN","history"},{"◎","PROFIL","profile"}};
+        for(String[] tab:tabs){
+            LinearLayout item=vertical();item.setGravity(Gravity.CENTER);item.setPadding(2,4,2,3);
+            TextView glyph=text(tab[0],17);glyph.setGravity(Gravity.CENTER);TextView name=text(tab[1],8);name.setGravity(Gravity.CENTER);
+            if(active.equals(tab[2])){glyph.setTextColor(Color.rgb(180,125,0));name.setTextColor(INK);}
+            item.addView(glyph);item.addView(name);
+            item.setOnClickListener(v->{switch(tab[2]){case "home":home();break;case "category":categories();break;case "history":history();break;case "profile":profile();break;}});
+            navBar.addView(item,new LinearLayout.LayoutParams(0,-2,1));
+        }
+        root.addView(navBar);
+    }
+    void categories(){
+        page("SEMUA KATEGORI");
+        for(String[] it:items){final String c=it[1];LinearLayout row=horizontal();row.addView(text(it[3]+"   "+c,15),new LinearLayout.LayoutParams(0,-2,1));row.addView(action("BUKA",()->category(c)));panel(row,WHITE);}
+        navigation("category");
+    }
 }
