@@ -35,6 +35,13 @@ public class MainActivity extends Activity {
     LinearLayout horizontal(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
     void page(String title){
         root=vertical(); root.setPadding(15,10,15,7); root.setBackgroundColor(PAPER); setContentView(root);
+        root.setOnApplyWindowInsetsListener((v,insets)->{
+            int topInset=insets.getSystemWindowInsetTop();
+            int bottomInset=insets.getSystemWindowInsetBottom();
+            v.setPadding(15,10+topInset,15,7+bottomInset);
+            return insets;
+        });
+        root.requestApplyInsets();
         LinearLayout top=horizontal(); TextView brand=text("ZORA.",19); top.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); TextView tag=small("DEMO STORE  /  v1.0");top.addView(tag);root.addView(top);
         View line=new View(this);line.setBackgroundColor(INK);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,3);lp.topMargin=7;lp.bottomMargin=9;root.addView(line,lp);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);body=vertical();scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -55,13 +62,15 @@ public class MainActivity extends Activity {
         page("MASUK KE TOKO");
         TextView hero=text("BELANJA\nDIGITAL.\nTANPA RIBET.",34);hero.setLineSpacing(0,0.95f);body.addView(hero);
         gap(5);panel(small("AKUN DEMO • DATA DISIMPAN LOKAL DI APLIKASI"),BLUE);
-        EditText name=field("Username",1),pass=field("Password",129);panel(name,WHITE);panel(pass,WHITE);
+        EditText name=field("Username",1),pass=field("Password",129);
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.bottomMargin=7;loginCard.addView(name,fp);
+        loginCard.addView(pass,fp);
         TextView go=action("MASUK / DAFTAR  →",()->{
             if(name.getText().toString().trim().isEmpty()){name.setError("Isi username");return;}
             if(pass.length()<4){pass.setError("Minimal 4 karakter");return;}
             user=name.getText().toString().trim();home();
-        });panel(go,YELLOW);
-        gap(4);body.addView(small("MODE SIMULASI — TIDAK ADA TRANSAKSI ATAU PEMBAYARAN NYATA."));
+        });LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.topMargin=8;loginCard.addView(go,gp);body.addView(loginCard);
+        gap(8);panel(small("MODE SIMULASI — TIDAK ADA TRANSAKSI ATAU PEMBAYARAN NYATA."),BLUE);
     }
     void home(){
         page("BERANDA");
@@ -80,7 +89,7 @@ public class MainActivity extends Activity {
         addQuick(quick,"➤","KIRIM",()->new AlertDialog.Builder(this).setTitle("Kirim").setMessage("Fitur kirim tersedia sebagai simulasi demo.").setPositiveButton("OK",null).show(),YELLOW);
         addQuick(quick,"↻","RIWAYAT",()->history(),WHITE);
         body.addView(quick);
-        TextView ticker=text("  ZORA PROJECT   •   PRODUK DIGITAL   •   MODE DEMO   •   ",11);
+        TextView ticker=text("ZORA PROJECT  /  PRODUK DIGITAL  /  MODE DEMO",10);
         ticker.setTextColor(WHITE);ticker.setPadding(8,8,8,8);ticker.setBackground(bg(INK,3,2));
         LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=10;body.addView(ticker,tp);
         section("PILIH KATEGORI");
