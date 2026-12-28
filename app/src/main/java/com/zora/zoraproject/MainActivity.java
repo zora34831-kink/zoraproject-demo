@@ -10,7 +10,7 @@ import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    final int INK=Color.rgb(25,25,25), PAPER=Color.rgb(248,247,240), YELLOW=Color.rgb(255,220,60), BLUE=Color.rgb(174,213,255), WHITE=Color.WHITE, MUTED=Color.rgb(105,105,105);
+    final int INK=Color.rgb(25,25,25), PAPER=Color.WHITE, YELLOW=Color.rgb(255,153,72), BLUE=Color.rgb(173,211,255), GREEN=Color.rgb(174,224,177), WHITE=Color.WHITE, MUTED=Color.rgb(105,105,105);
     LinearLayout root,body,navBar;
     String user="";
     int balance=125000;
@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
     void home(){
         page("HALO, "+user.toUpperCase()+"!");
         LinearLayout wallet=vertical();wallet.addView(small("SALDO SIMULASI"));TextView money=text("Rp "+String.format("%,d",balance).replace(',','.'),27);wallet.addView(money);
-        TextView dep=action("+ ISI SALDO DEMO",()->deposit());LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(-2,-2);dp.topMargin=8;wallet.addView(dep,dp);panel(wallet,YELLOW);
+        TextView dep=action("+ ISI SALDO DEMO",()->deposit());LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(-2,-2);dp.topMargin=8;wallet.addView(dep,dp);panel(wallet,GREEN);
         section("PILIH KATEGORI");
         LinearLayout grid=vertical();
         for(int i=0;i<items.length;i+=2){
