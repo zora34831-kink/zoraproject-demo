@@ -5,13 +5,15 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
     final int INK=Color.rgb(25,25,25), PAPER=Color.WHITE, YELLOW=Color.rgb(255,153,72), BLUE=Color.rgb(173,211,255), GREEN=Color.rgb(174,224,177), WHITE=Color.WHITE, MUTED=Color.rgb(105,105,105);
-    LinearLayout root,body,navBar;
+    LinearLayout root,body,navBar,loginCard;
     String user="";
     int balance=125000;
     ArrayList<String> orders=new ArrayList<>();
@@ -38,14 +40,14 @@ public class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener((v,insets)->{
             int topInset=insets.getSystemWindowInsetTop();
             int bottomInset=insets.getSystemWindowInsetBottom();
-            v.setPadding(15,10+topInset,15,7+bottomInset);
+            v.setPadding(15,Math.max(18,topInset+8),15,Math.max(8,bottomInset+5));
             return insets;
         });
         root.requestApplyInsets();
         LinearLayout top=horizontal(); TextView brand=text("ZORA.",19); top.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); TextView tag=small("DEMO STORE  /  v1.0");top.addView(tag);root.addView(top);
         View line=new View(this);line.setBackgroundColor(INK);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,3);lp.topMargin=7;lp.bottomMargin=9;root.addView(line,lp);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);body=vertical();scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        TextView heading=text(title,23);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=5;body.addView(heading,hp);
+        TextView heading=text(title,20);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=5;body.addView(heading,hp);
     }
     void gap(int h){View v=new View(this);body.addView(v,new LinearLayout.LayoutParams(1,h));}
     void panel(View v,int color){
@@ -70,7 +72,7 @@ public class MainActivity extends Activity {
             if(pass.length()<4){pass.setError("Minimal 4 karakter");return;}
             user=name.getText().toString().trim();home();
         });LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.topMargin=8;loginCard.addView(go,gp);body.addView(loginCard);
-        gap(8);panel(small("MODE SIMULASI — TIDAK ADA TRANSAKSI ATAU PEMBAYARAN NYATA."),BLUE);
+        gap(8);TextView disclaimer=small("MODE SIMULASI • TANPA PEMBAYARAN NYATA");disclaimer.setGravity(Gravity.CENTER);body.addView(disclaimer);
     }
     void home(){
         page("BERANDA");
