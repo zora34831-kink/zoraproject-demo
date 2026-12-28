@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(PAPER);
         getWindow().setNavigationBarColor(PAPER);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        auth();
+        if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(true);\n        auth();
     }
     GradientDrawable bg(int color,int radius,int stroke){
         GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); d.setStroke(stroke,INK); return d;
@@ -62,17 +62,41 @@ public class MainActivity extends Activity {
     }
     void auth(){
         page("MASUK KE TOKO");
-        TextView hero=text("BELANJA\nDIGITAL.\nTANPA RIBET.",34);hero.setLineSpacing(0,0.95f);body.addView(hero);
-        gap(5);panel(small("AKUN DEMO • DATA DISIMPAN LOKAL DI APLIKASI"),BLUE);
+        TextView hero=text("TOKO DIGITAL,\\nLEBIH PRAKTIS.",29);
+        hero.setLineSpacing(0,1.0f);
+        body.addView(hero);
+        TextView intro=small("PULSA  •  DATA  •  PLN  •  VOUCHER GAME");
+        LinearLayout.LayoutParams introP=new LinearLayout.LayoutParams(-1,-2);
+        introP.topMargin=3;
+        body.addView(intro,introP);
+        gap(12);
+        loginCard=vertical();
+        loginCard.setPadding(12,12,12,12);
+        loginCard.setBackground(bg(BLUE,5,3));
+        TextView loginTitle=text("MASUK / DAFTAR",16);
+        loginCard.addView(loginTitle);
+        loginCard.addView(small("AKUN DEMO • DATA TERSIMPAN LOKAL"));
         EditText name=field("Username",1),pass=field("Password",129);
-        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.bottomMargin=7;loginCard.addView(name,fp);
-        loginCard.addView(pass,fp);
-        TextView go=action("MASUK / DAFTAR  →",()->{
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);
+        fp.topMargin=8;
+        loginCard.addView(name,fp);
+        LinearLayout.LayoutParams fp2=new LinearLayout.LayoutParams(-1,-2);
+        fp2.topMargin=7;
+        loginCard.addView(pass,fp2);
+        TextView go=action("MASUK / DAFTAR",()->{
             if(name.getText().toString().trim().isEmpty()){name.setError("Isi username");return;}
             if(pass.length()<4){pass.setError("Minimal 4 karakter");return;}
-            user=name.getText().toString().trim();home();
-        });LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.topMargin=8;loginCard.addView(go,gp);body.addView(loginCard);
-        gap(8);TextView disclaimer=small("MODE SIMULASI • TANPA PEMBAYARAN NYATA");disclaimer.setGravity(Gravity.CENTER);body.addView(disclaimer);
+            user=name.getText().toString().trim();
+            home();
+        });
+        LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);
+        gp.topMargin=10;
+        loginCard.addView(go,gp);
+        body.addView(loginCard,new LinearLayout.LayoutParams(-1,-2));
+        gap(8);
+        TextView disclaimer=small("MODE SIMULASI • TANPA PEMBAYARAN NYATA");
+        disclaimer.setGravity(Gravity.CENTER);
+        body.addView(disclaimer);
     }
     void home(){
         page("BERANDA");
